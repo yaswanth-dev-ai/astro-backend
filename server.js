@@ -1,31 +1,16 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const nodemailer = require("nodemailer");
 const fetch = require("node-fetch");
+const { Resend } = require("resend");
 
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
-
-/* ==========================
-   GMAIL CONFIG
-========================== */
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false, // MUST be false
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false
-  }
-});
 
 /* ==========================
    API ENDPOINT
@@ -62,11 +47,11 @@ app.post("/api/request-reading", async (req, res) => {
 
 
     // Send Email
-   await transporter.sendMail({
-  from: process.env.EMAIL_USER,
-  to: process.env.RECEIVER_EMAIL,
+   await resend.emails.send({
+  from: "Sri Lakshmi Gayatri <onboarding@resend.dev>",
+  to: process.env.RECEIVER_MAIL,
   subject: "🔔 New Astrology Reading Request",
-  html: `
+  html:`
     <h2>New Booking Received</h2>
     <p><b>Name:</b> ${booking.Name}</p>
     <p><b>Email:</b> ${booking.Email}</p>
